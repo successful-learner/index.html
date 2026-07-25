@@ -1,0 +1,484 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>基本法及國安法測試</title>
+<style>
+:root{--pri:#1a56db;--pri-l:#e8effc;--suc:#059669;--suc-l:#d1fae5;--err:#dc2626;--err-l:#fee2e2;--warn:#d97706;--bg:#f8fafc;--card:#fff;--txt:#1e293b;--txt2:#64748b;--bdr:#e2e8f0;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;min-height:100vh}
+.container{max-width:480px;margin:0 auto;padding-bottom:70px}
+.header{position:sticky;top:0;background:var(--pri);color:#fff;padding:12px 16px;z-index:100;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.header .back-btn{position:absolute;left:8px;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:4px 10px;line-height:1}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--bdr);overflow-x:auto;position:sticky;top:43px;z-index:99}
+.tabs button{flex:1;min-width:55px;padding:10px 2px;border:none;background:none;font-size:11.5px;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.active{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+.tab-content{display:none;padding:16px}
+.tab-content.active{display:block}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--bdr)}
+.card h3{font-size:13px;color:var(--txt2);margin-bottom:6px}
+.big-num{font-size:26px;font-weight:800;color:var(--pri)}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.part-card{cursor:pointer;transition:transform .15s}
+.part-card:hover{transform:translateY(-2px)}
+.badge{display:inline-block;background:var(--pri-l);color:var(--pri);font-size:11px;padding:2px 8px;border-radius:10px;margin-top:4px}
+.badge-suc{background:var(--suc-l);color:var(--suc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-pri{background:var(--pri);color:#fff}.btn-pri:hover{background:#1e40af}
+.btn-out{background:var(--card);color:var(--pri);border:1.5px solid var(--pri)}
+.btn-err{background:var(--err);color:#fff}
+.btn-suc{background:var(--suc);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--txt2)}
+.timer-area{display:flex;align-items:center;gap:5px}
+.timer-num{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--txt);min-width:56px}
+.timer-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--bdr);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px}
+.q-progress{font-size:12px;color:var(--txt2);margin-bottom:4px}
+.progress-bar{height:4px;background:var(--bdr);border-radius:2px;margin-bottom:14px}
+.progress-fill{height:100%;background:var(--pri);border-radius:2px;transition:width .3s}
+.q-stem{font-size:15px;font-weight:600;margin-bottom:16px;line-height:1.7}
+.opt-btn{display:block;width:100%;min-height:44px;padding:12px 16px;margin-bottom:8px;border-radius:8px;border:1.5px solid var(--bdr);background:var(--card);text-align:left;font-size:14px;cursor:pointer;transition:all .15s;line-height:1.5}
+.opt-btn:hover{border-color:var(--pri);background:var(--pri-l)}
+.opt-btn.selected{border-color:var(--pri);background:var(--pri-l);font-weight:600}
+.opt-btn.correct{border-color:var(--suc);background:var(--suc-l)}
+.opt-btn.wrong{border-color:var(--err);background:var(--err-l)}
+.nav-row{display:flex;justify-content:space-between;margin-top:16px}
+.result-hero{text-align:center;padding:20px 16px}
+.result-hero .score{font-size:48px;font-weight:800;color:var(--pri)}
+.result-hero .pct{font-size:16px;color:var(--txt2);margin-top:4px}
+.dot-grid{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:14px 0}
+.dot{width:11px;height:11px;border-radius:50%}.dot.g{background:var(--suc)}.dot.r{background:var(--err)}.dot.x{background:var(--bdr)}
+.review-item{border:1px solid var(--bdr);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.review-item summary{padding:10px 12px;cursor:pointer;font-size:13px;line-height:1.4}
+.review-item .detail{padding:4px 12px 12px;font-size:13px;line-height:1.6}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--card);border-radius:var(--radius);padding:24px;max-width:300px;width:88%;text-align:center}
+.modal-box h3{margin-bottom:8px;font-size:16px}
+.modal-box p{margin-bottom:16px;font-size:14px;color:var(--txt2)}
+.modal-btns{display:flex;gap:8px;justify-content:center}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:1100;opacity:0;transition:opacity .3s;pointer-events:none;max-width:88%;text-align:center}
+.toast.show{opacity:1}
+textarea{width:100%;border:1.5px solid var(--bdr);border-radius:8px;padding:12px;font-size:12px;font-family:monospace;resize:vertical}
+.record-item{padding:12px;border:1px solid var(--bdr);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.record-item:hover{background:var(--pri-l)}
+.record-item .r-title{font-weight:600;font-size:14px}
+.record-item .r-meta{font-size:12px;color:var(--txt2);margin-top:3px}
+.prompt-block{background:#f1f5f9;border-radius:8px;padding:12px;font-size:11px;font-family:monospace;white-space:pre-wrap;max-height:260px;overflow-y:auto;margin-bottom:8px;line-height:1.5}
+.section-title{font-size:15px;font-weight:700;margin:14px 0 8px}
+.wrong-part h4{font-size:13px;font-weight:600;color:var(--pri);margin-bottom:6px}
+.size-bar{height:8px;background:var(--bdr);border-radius:4px;margin:8px 0}
+.size-fill{height:100%;border-radius:4px;transition:width .3s}
+.part-divider{background:var(--pri-l);color:var(--pri);padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+<div class="modal-overlay" id="modal"><div class="modal-box" id="mBox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+// ===== PARTS META =====
+const PARTS_META=[
+{id:1,name:'基本法',desc:'《基本法》條文知識與應用',count:15,time:21,lang:'zh',optCount:4,passageType:'none'},
+{id:2,name:'國安法',desc:'《維護國家安全法》條文知識與應用',count:5,time:9,lang:'zh',optCount:4,passageType:'none'}
+];
+const TOTAL_Q=PARTS_META.reduce((a,p)=>a+p.count,0);
+const EXAM_NAME='基本法及國安法測試';
+
+// ===== INITIAL QUESTIONS (15+5=20) =====
+const INIT_Q={
+1:[
+{stem:"根據《中華人民共和國香港特別行政區基本法》第十二條，香港特別行政區是中華人民共和國的一個享有高度自治權的________。",options:["經濟特區","地方行政區域","自治區","直轄市"],answer:1,explanation:"第十二條：「香港特別行政區是中華人民共和國的一個享有高度自治權的地方行政區域，直轄於中央人民政府。」"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第一百五十八條，香港特別行政區法院在審理案件時可對《基本法》關於香港特別行政區自治範圍內的條款自行解釋是基於________。",options:["香港特別行政區法院的固有管轄權","香港特別行政區法院的普通法權力","全國人民代表大會常務委員會的授權","中央人民政府的授權"],answer:2,explanation:"第一百五十八條明確規定，全國人大常委會授權香港特區法院在審理案件時對自治範圍內的條款自行解釋。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第三條，香港特別行政區的行政機關和立法機關由_________依照《基本法》有關規定組成。",options:["香港永久性居民","香港非永久性居民","香港永久性居民及香港非永久性居民","中國公民"],answer:0,explanation:"第三條：「香港特別行政區的行政機關和立法機關由香港永久性居民依照本法有關規定組成。」"},
+{stem:"以下哪一項有關香港居民的自由和權利不是《中華人民共和國香港特別行政區基本法》明文規定受法律保護？",options:["婚姻自由","自願生育的權利","資助房屋的權利","勞工的福利待遇"],answer:2,explanation:"《基本法》第三十七條規定婚姻自由和自願生育的權利，第三十六條規定勞工福利待遇，但無任何條文規定「資助房屋的權利」。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第六十三條，主管刑事檢察工作的是___________。",options:["警務處","廉政公署","律政司","以上皆是"],answer:2,explanation:"第六十三條：「香港特別行政區律政司主管刑事檢察工作，不受任何干涉。」"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第一百五十九條，《基本法》的修改權屬於________。",options:["全國人民代表大會","全國人民代表大會常務委員會","香港特別行政區立法會","中央人民政府"],answer:0,explanation:"第一百五十九條第一款：「本法的修改權屬於全國人民代表大會。」注意是全國人大而非人大常委會。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第四十四條，香港特別行政區行政長官由年滿________周歲的香港永久性居民中的中國公民擔任。",options:["三十五","四十","四十五","五十"],answer:1,explanation:"第四十四條規定行政長官須「年滿四十周歲，在香港通常居住連續滿二十年並在外國無居留權的香港特別行政區永久性居民中的中國公民擔任」。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第四十五條，香港特別行政區行政長官在當地通過選舉或協商產生，由________任命。",options:["全國人民代表大會","全國人民代表大會常務委員會","中央人民政府","國務院總理"],answer:2,explanation:"第四十五條：「香港特別行政區行政長官在當地通過選舉或協商產生，由中央人民政府任命。」"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第七十三條，以下哪一項不是香港特別行政區立法會的職權？",options:["根據政府的提案，審核、通過財政預算","對政府的工作提出質詢","同意終審法院法官和高等法院首席法官的任命和免職","解散香港特別行政區政府"],answer:3,explanation:"解散政府並非立法會職權。根據第七十三條，立法會有權審核預算、質詢政府、同意法官任免等，但無權解散政府。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第二十二條，中央各部門如需在香港特別行政區設立機構，須________。",options:["得到行政長官的批准","得到香港特別行政區政府的同意","徵得香港特區政府同意並經中央人民政府批准","只需中央人民政府批准"],answer:2,explanation:"第二十二條第二款：「中央各部門、各省、自治區、直轄市如需在香港特別行政區設立機構，須徵得香港特別行政區政府同意並經中央人民政府批准。」"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第一百零四條，以下哪些人員在就職時必須依法宣誓擁護《基本法》及效忠香港特別行政區？\n\n（i）行政長官\n（ii）立法會議員\n（iii）各級法院法官\n（iv）主要官員",options:["（i）、（ii）","（i）、（ii）、（iv）","（i）、（ii）、（iii）","以上皆是"],answer:3,explanation:"第一百零四條規定行政長官、主要官員、行政會議成員、立法會議員、各級法院法官和其他司法人員在就職時必須依法宣誓，四項皆包含在內。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第一百二十五條，香港特別行政區經中央人民政府授權繼續進行船舶登記，並以甚麼名義頒發有關證件？",options:["中國香港","中國","香港特別行政區","香港船舶註冊區"],answer:0,explanation:"第一百二十五條規定以「中國香港」的名義頒發有關證件。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第十五條，中央人民政府依照本法第四章的規定任命________。",options:["香港特別行政區行政長官","香港特別行政區行政長官和行政會議成員","香港特別行政區行政長官和行政機關的主要官員","香港特別行政區所有公務員"],answer:2,explanation:"第十五條：「中央人民政府依照本法第四章的規定任命香港特別行政區行政長官和行政機關的主要官員。」"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》附件一及附件二，香港特別行政區候選人資格審查委員會負責審查並確認以下哪些候選人的資格？\n\n（i）行政長官候選人\n（ii）選舉委員會候選人\n（iii）立法會議員候選人\n（iv）區議會議員候選人",options:["（i）、（ii）","（i）、（iii）、（iv）","（i）、（ii）、（iii）","以上皆是"],answer:2,explanation:"根據附件一及附件二，候選人資格審查委員會負責審查行政長官候選人、選舉委員會候選人及立法會議員候選人的資格，但不包括區議會議員候選人。"},
+{stem:"根據《中華人民共和國香港特別行政區基本法》第二十六條，香港特別行政區永久性居民依法享有________。",options:["選舉權和被選舉權","只有選舉權","只有被選舉權","參政權和議政權"],answer:0,explanation:"第二十六條：「香港特別行政區永久性居民依法享有選舉權和被選舉權。」"}
+],
+2:[
+{stem:"以下哪一選項最準確描述制定《中華人民共和國香港特別行政區維護國家安全法》的法律依據？",options:["《中華人民共和國憲法》和《中華人民共和國香港特別行政區基本法》","《中華人民共和國憲法》、《中華人民共和國香港特別行政區基本法》和《全國人民代表大會關於建立健全香港特別行政區維護國家安全的法律制度和執行機制的決定》","《中華人民共和國憲法》、《中華人民共和國香港特別行政區基本法》和《中華人民共和國刑法》","《全國人民代表大會關於建立健全香港特別行政區維護國家安全的法律制度和執行機制的決定》、《中華人民共和國刑法》和《中華人民共和國國家安全法》"],answer:1,explanation:"《維護國家安全法》序言明確指出三重法律依據：憲法、基本法、以及全國人大5·28決定。"},
+{stem:"根據《中華人民共和國香港特別行政區維護國家安全法》第二條，香港特別行政區任何機構、組織和個人在行使權利和自由時，___________。",options:["不可基於客觀事實批評香港特區政府的政策","不受任何限制或約束","不得違背有關香港特別行政區是中華人民共和國不可分離的部分的規定","不必尊重他人權利和自由"],answer:2,explanation:"第二條規定任何機構、組織和個人行使權利和自由時，不得違背《基本法》第一條和第十二條的規定，即香港是中國不可分離的部分。"},
+{stem:"以下哪一項不是香港特別行政區維護國家安全委員會根據《中華人民共和國香港特別行政區維護國家安全法》第十四條承擔的職責？",options:["就危害國家安全案件提出檢控","推進香港特別行政區維護國家安全的法律制度和執行機制建設","分析研判香港特別行政區維護國家安全形勢","協調香港特別行政區維護國家安全的重點工作"],answer:0,explanation:"第十四條列明維護國安委職責包括：分析研判形勢、制定政策、推進法律制度建設、協調重點工作等。「提出檢控」是律政司的職能而非國安委的職責。"},
+{stem:"根據《中華人民共和國香港特別行政區維護國家安全法》第三條，中央人民政府對香港特別行政區有關的國家安全事務負有________責任。",options:["協助","監督","根本","附帶"],answer:2,explanation:"第三條：「中央人民政府對香港特別行政區有關的國家安全事務負有根本責任。」"},
+{stem:"根據《中華人民共和國香港特別行政區維護國家安全法》第三十八條，不具有香港特別行政區永久性居民身份的人在香港特別行政區以外針對香港特別行政區實施該法規定的犯罪，________。",options:["不適用該法","只有在香港境內被捕才適用","適用該法","須經中央人民政府批准才適用"],answer:2,explanation:"第三十八條：「不具有香港特別行政區永久性居民身份的人在香港特別行政區以外針對香港特別行政區實施本法規定的犯罪的，適用本法。」即具有域外效力。"}
+]
+};
+
+// ===== PROMPTS =====
+const PROMPTS={
+full:`你是「基本法及香港國安法測試」（學位╱專業程度職系）的出卷委員。請生成一份完整試卷（20題）。
+
+【全卷結構】
+- Part 1：基本法（15題）
+- Part 2：國安法（5題）
+- 總題數：20題 | 時間：30分鐘 | 及格：10題(50%)
+- 全部4選1 | 無passage
+
+【Part 1規範】
+- Sub-types：填空條文回憶(30%)+理解應用(30%)+否定式辨識(20%)+組合判斷(20%)
+- 取材：《基本法》160條+附件
+- 陷阱：機構混淆、權力歸屬互混、條件偷換、程度偷換、近義混淆
+
+【Part 2規範】
+- Sub-types：條文回憶(40%)+否定式辨識(20%)+概念應用(40%)
+- 取材：《維護國家安全法》66條
+- 陷阱：罪行邊界混淆、機構職責混淆、適用範圍誤解
+
+【質量要求】
+- 答案分佈A/B/C/D各約5題（±1）
+- 單一正答、不重覆條文、無pattern
+
+【輸出格式】直接輸出JSON：
+{
+  "fullPaper": true,
+  "parts": {
+    "1": [{"stem":"","options":["","","",""],"answer":0,"explanation":""}],
+    "2": [{"stem":"","options":["","","",""],"answer":0,"explanation":""}]
+  }
+}
+answer為0-3。Part 1共15題，Part 2共5題。`,
+1:`你是「基本法及香港國安法測試」出卷委員。請為Part 1（基本法）生成15條全新MC題。
+
+【規範】4選1，繁體中文，無passage
+【Sub-types】填空條文回憶(30%)+理解應用(30%)+否定式辨識(20%)+組合判斷(20%)
+【難度】簡單30%+中等50%+困難20%
+【取材】《基本法》160條+附件
+【陷阱】機構混淆、權力歸屬互混、條件偷換、程度偷換、近義混淆
+【質量】單一正答、答案分佈均勻、不可有pattern、不重覆條文
+
+【輸出格式】直接輸出JSON：
+{"part":1,"questions":[{"stem":"","options":["","","",""],"answer":0,"explanation":""}]}
+answer為0-3，共15題。`,
+2:`你是「基本法及香港國安法測試」出卷委員。請為Part 2（國安法）生成5條全新MC題。
+
+【規範】4選1，繁體中文，無passage
+【Sub-types】條文回憶(40%)+否定式辨識(20%)+概念應用(40%)
+【難度】簡單至中等40%+中等40%+困難20%
+【取材】《維護國家安全法》66條
+【陷阱】罪行邊界混淆、機構職責混淆、適用範圍誤解、合法vs違法邊界
+【質量】單一正答、答案分佈均勻、不可有pattern
+
+【輸出格式】直接輸出JSON：
+{"part":2,"questions":[{"stem":"","options":["","","",""],"answer":0,"explanation":""}]}
+answer為0-3，共5題。`
+};
+
+// ===== STATE =====
+let S={
+questions:JSON.parse(JSON.stringify(INIT_Q)),
+psg:{},
+wrongBank:{1:[],2:[]},
+history:[],
+importedSets:{1:0,2:0},
+paperCount:0,
+quizActive:false,quizMode:null,quizPart:null,
+quizQs:[],quizAns:[],quizIdx:0,quizDone:false,
+timerOn:false,timerSec:0,timerInt:null,
+tab:'home'
+};
+
+// ===== UTILS =====
+function $(id){return document.getElementById(id)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function modal(title,msg,onOk,okTxt,canTxt){
+const o=$('modal'),b=$('mBox');
+b.innerHTML=`<h3>${title}</h3><p>${msg}</p><div class="modal-btns"><button class="btn btn-out btn-sm" id="mC">${canTxt||'取消'}</button><button class="btn btn-pri btn-sm" id="mO">${okTxt||'確定'}</button></div>`;
+o.classList.add('show');
+$('mC').onclick=()=>o.classList.remove('show');
+$('mO').onclick=()=>{o.classList.remove('show');onOk()};
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function copyTxt(t){const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(x)}
+
+// ===== RENDER MAIN =====
+function render(){
+const app=$('app');
+if(S.quizActive&&!S.quizDone){renderQuiz(app);return}
+if(S.quizActive&&S.quizDone){renderResult(app);return}
+let tabs=['home','wrong','record','import','prompt','save'];
+let tabNames=['做題','錯題庫','記錄','匯入','Prompt','存檔'];
+app.innerHTML=`<div class="header">${EXAM_NAME}</div>
+<div class="tabs">${tabs.map((t,i)=>`<button class="${S.tab===t?'active':''}" onclick="S.tab='${t}';render()">${tabNames[i]}</button>`).join('')}</div>
+<div class="tab-content active">${
+S.tab==='home'?renderHome():
+S.tab==='wrong'?renderWrong():
+S.tab==='record'?renderRecord():
+S.tab==='import'?renderImport():
+S.tab==='prompt'?renderPrompt():
+renderSave()}</div>`;
+}
+
+function renderHome(){
+const tq=Object.values(S.questions).reduce((a,b)=>a+b.length,0);
+const tw=Object.values(S.wrongBank).reduce((a,b)=>a+b.length,0);
+let h=`<div class="stats-row">
+<div class="card"><h3>已完成</h3><div class="big-num">${S.history.length}</div></div>
+<div class="card"><h3>錯題庫</h3><div class="big-num">${tw}</div></div>
+<div class="card"><h3>題庫量</h3><div class="big-num">${tq}</div></div>
+</div>
+<div class="section-title">📋 全份試卷（${TOTAL_Q}題 · 30分鐘）</div>
+<div class="card part-card" onclick="startFull()"><h3>全份卷模式</h3><p style="font-size:14px;font-weight:600">Part 1→2 順序作答</p><p style="font-size:12px;color:var(--txt2)">共${TOTAL_Q}題 · 及格${Math.ceil(TOTAL_Q/2)}題(50%)</p></div>
+<div class="section-title">📝 獨立Part練習</div>`;
+PARTS_META.forEach(p=>{
+const n=S.questions[p.id]?S.questions[p.id].length:0;
+const imp=S.importedSets[p.id]||0;
+h+=`<div class="card part-card" onclick="startPart(${p.id})"><h3>Part ${p.id}：${p.name}</h3><p style="font-size:12px;color:var(--txt2)">${p.desc}</p><p style="font-size:12px;color:var(--txt2)">${n}題可用 · ${p.time}分鐘</p>${imp?`<span class="badge badge-suc">Imported ×${imp}</span>`:''}</div>`;
+});
+return h;
+}
+
+function renderWrong(){
+const tw=Object.values(S.wrongBank).reduce((a,b)=>a+b.length,0);
+if(!tw)return '<div class="card" style="text-align:center;color:var(--txt2)">錯題庫為空 🎉</div>';
+let h=`<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-pri btn-sm" onclick="startWrongAll()">全部撈亂重做 (${tw})</button><button class="btn btn-err btn-sm" onclick="clearWrong()">清空錯題庫</button></div>`;
+PARTS_META.forEach(p=>{
+const items=S.wrongBank[p.id]||[];
+if(!items.length)return;
+h+=`<div class="wrong-part"><h4>Part ${p.id}：${p.name}（${items.length}題）</h4><button class="btn btn-out btn-sm" onclick="startWrongPart(${p.id})" style="margin-bottom:8px">重做此Part</button>`;
+items.forEach((q,i)=>{h+=`<details class="review-item"><summary>Q${i+1}. ${esc(q.stem).substring(0,50)}...</summary><div class="detail"><p><b>正確：</b>${String.fromCharCode(65+q.answer)}. ${esc(q.options[q.answer])}</p><p style="margin-top:4px;font-size:12px">${esc(q.explanation)}</p></div></details>`});
+h+=`</div>`;
+});
+return h;
+}
+
+function renderRecord(){
+if(!S.history.length)return '<div class="card" style="text-align:center;color:var(--txt2)">暫無記錄</div>';
+const full=S.history.filter(r=>r.mode==='full');
+const part=S.history.filter(r=>r.mode==='part');
+const wrong=S.history.filter(r=>r.mode==='wrong');
+let h='';
+if(full.length){h+=`<div class="section-title">📋 全份試卷</div>`;full.forEach(r=>{h+=recCard(r)})}
+if(part.length){h+=`<div class="section-title">📝 獨立Part</div>`;part.forEach(r=>{h+=recCard(r)})}
+if(wrong.length){h+=`<div class="section-title">🔄 錯題重做</div>`;wrong.forEach(r=>{h+=recCard(r)})}
+return h;
+}
+function recCard(r){
+const label=r.mode==='full'?'全份卷':r.mode==='wrong'?'錯題重做':'Part '+r.part;
+return `<div class="record-item" onclick="viewRec('${r.id}')"><div class="r-title">${label} — ${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</div><div class="r-meta">${r.date} · ${fmtTime(r.time)}</div></div>`;
+}
+
+function renderImport(){
+return `<div class="card"><h3 style="margin-bottom:6px">匯入題目 JSON</h3><p style="font-size:12px;color:var(--txt2);margin-bottom:8px">支援獨立Part及全份卷格式，自動去除code fence</p><textarea id="impArea" rows="10" placeholder='{"part":1,"questions":[...]}\n或\n{"fullPaper":true,"parts":{"1":[...],"2":[...]}}'></textarea><button class="btn btn-pri" style="margin-top:8px;width:100%" onclick="doImport()">匯入</button></div>`;
+}
+
+function renderPrompt(){
+let h=`<div class="section-title">📋 全份卷 Prompt</div><div class="prompt-block">${esc(PROMPTS.full)}</div><button class="btn btn-out btn-sm" onclick="copyP('full')">複製</button>`;
+PARTS_META.forEach(p=>{
+h+=`<div class="section-title" style="margin-top:14px">Part ${p.id}：${p.name}</div><div class="prompt-block">${esc(PROMPTS[p.id])}</div><button class="btn btn-out btn-sm" onclick="copyP('${p.id}')">複製</button>`;
+});
+return h;
+}
+function copyP(k){copyTxt(PROMPTS[k]);toast('Prompt已複製')}
+
+function renderSave(){
+const slim=saveData(false),full=saveData(true);
+const ss=new Blob([JSON.stringify(slim)]).size,fs=new Blob([JSON.stringify(full)]).size;
+const mx=51200;
+return `<div class="card"><h3>精簡版存檔</h3><p style="font-size:11px;color:var(--txt2)">錯題庫+記錄摘要</p><div class="size-bar"><div class="size-fill" style="width:${Math.min(ss/mx*100,100)}%;background:${ss>mx?'var(--err)':'var(--suc)'}"></div></div><p style="font-size:11px;color:var(--txt2)">${(ss/1024).toFixed(1)}KB / 50KB</p><button class="btn btn-out btn-sm" style="margin-top:6px" onclick="doExport(false)">複製精簡版</button></div>
+<div class="card"><h3>完整版存檔</h3><p style="font-size:11px;color:var(--txt2)">含完整記錄與題目</p><div class="size-bar"><div class="size-fill" style="width:${Math.min(fs/mx*100,100)}%;background:${fs>mx?'var(--err)':'var(--suc)'}"></div></div><p style="font-size:11px;color:var(--txt2)">${(fs/1024).toFixed(1)}KB / 50KB</p><button class="btn btn-out btn-sm" style="margin-top:6px" onclick="doExport(true)">複製完整版</button></div>
+<div class="card"><h3>讀取存檔</h3><textarea id="loadArea" rows="6" placeholder="貼入存檔JSON..."></textarea><button class="btn btn-pri" style="margin-top:8px;width:100%" onclick="doLoad()">讀取還原</button></div>`;
+}
+
+// ===== QUIZ =====
+function renderQuiz(app){
+const q=S.quizQs[S.quizIdx];
+const pct=((S.quizIdx+1)/S.quizQs.length*100).toFixed(0);
+const pLbl=q._part?` · Part ${q._part}`:'';
+app.innerHTML=`<div class="header"><button class="back-btn" onclick="confirmLeave()">←</button>${EXAM_NAME}${pLbl}</div>
+<div style="padding:16px">
+<div class="quiz-header"><span>第 ${S.quizIdx+1}/${S.quizQs.length} 題</span>
+<div class="timer-area"><span class="timer-num">${fmtTime(S.timerSec)}</span>${S.timerOn?`<button class="timer-btn" onclick="pauseT()">⏸</button>`:`<button class="timer-btn" onclick="startT()">▶</button>`}<button class="timer-btn" onclick="resetT()">↺</button></div></div>
+<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+${renderPsg(q)}
+<div class="q-stem">${esc(q.stem).replace(/\n/g,'<br>')}</div>
+${q.options.map((o,i)=>`<button class="opt-btn${S.quizAns[S.quizIdx]===i?' selected':''}" onclick="pickOpt(${i})">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}
+<div class="nav-row"><button class="btn btn-out btn-sm"${S.quizIdx===0?' disabled':''} onclick="S.quizIdx--;render()">上一題</button>${S.quizIdx===S.quizQs.length-1?`<button class="btn btn-pri btn-sm" onclick="submitQuiz()">交卷</button>`:`<button class="btn btn-pri btn-sm" onclick="S.quizIdx++;render()">下一題</button>`}</div>
+</div>`;
+}
+function renderPsg(q){
+if(!q._psg)return '';
+return `<div style="margin-bottom:12px"><span style="font-size:12px;color:var(--pri);cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">📖 顯示/隱藏文章</span><div style="background:#f1f5f9;border-radius:8px;padding:12px;font-size:13px;max-height:180px;overflow-y:auto;margin-top:4px;line-height:1.7">${esc(q._psg)}</div></div>`;
+}
+
+function renderResult(app){
+const total=S.quizQs.length;
+let correct=0;S.quizQs.forEach((q,i)=>{if(S.quizAns[i]===q.answer)correct++});
+const pct=Math.round(correct/total*100);
+const pass=pct>=50;
+let newW=0,mast=0;
+S.quizQs.forEach((q,i)=>{
+const ok=S.quizAns[i]===q.answer;
+const pid=q._part||1;
+const inB=(S.wrongBank[pid]||[]).some(w=>w.stem===q.stem);
+if(!ok&&!inB)newW++;
+if(ok&&inB)mast++;
+});
+const totalW=Object.values(S.wrongBank).reduce((a,b)=>a+b.length,0);
+let dots=S.quizQs.map((q,i)=>S.quizAns[i]===undefined?'<div class="dot x"></div>':S.quizAns[i]===q.answer?'<div class="dot g"></div>':'<div class="dot r"></div>').join('');
+let bk='';
+if(S.quizMode==='full'){
+bk='<div style="margin:8px 0">';
+PARTS_META.forEach(p=>{
+const pqs=S.quizQs.filter(q=>q._part===p.id);
+const pc=pqs.filter(q=>{const gi=S.quizQs.indexOf(q);return S.quizAns[gi]===q.answer}).length;
+bk+=`<p style="font-size:13px">Part ${p.id} ${p.name}：${pc}/${pqs.length}</p>`;
+});
+bk+='</div>';
+}
+let rev=S.quizQs.map((q,i)=>{
+const sel=S.quizAns[i],ok=sel===q.answer;
+return `<details class="review-item"><summary style="color:${ok?'var(--suc)':'var(--err)'}">Q${i+1} ${ok?'✓':'✗'} ${esc(q.stem).substring(0,40)}...</summary><div class="detail">${q.options.map((o,oi)=>`<p style="color:${oi===q.answer?'var(--suc)':oi===sel&&!ok?'var(--err)':'inherit'}">${String.fromCharCode(65+oi)}. ${esc(o)}${oi===q.answer?' ✓':''}${oi===sel&&!ok?' ← 你的選擇':''}</p>`).join('')}<p style="margin-top:6px;font-size:12px;color:var(--txt2)">${esc(q.explanation)}</p></div></details>`;
+}).join('');
+app.innerHTML=`<div class="header">${EXAM_NAME}</div><div style="padding:16px">
+<div class="result-hero"><div class="score" style="color:${pass?'var(--suc)':'var(--err)'}">${correct}/${total}</div><div class="pct">${pct}% · ${fmtTime(S.timerSec)} ${pass?'✓ 及格':'✗ 未及格'}</div></div>
+${bk}<div class="dot-grid">${dots}</div>
+<div class="card" style="text-align:center;font-size:13px">錯題庫：<span style="color:var(--err)">+${newW}新</span> · <span style="color:var(--suc)">${mast}掌握</span> · 現存${totalW}</div>
+<button class="btn btn-out" style="width:100%;margin:8px 0" onclick="copyWrong()">📋 複製全部錯題</button>
+<div class="section-title">逐題溫習</div>${rev}
+<button class="btn btn-pri" style="width:100%;margin-top:16px" onclick="endQuiz()">返回首頁</button></div>`;
+}
+
+// ===== QUIZ LOGIC =====
+function startFull(){
+let qs=[];
+PARTS_META.forEach(p=>{(S.questions[p.id]||[]).forEach(q=>qs.push({...q,_part:p.id}))});
+if(!qs.length){toast('題庫為空');return}
+begin(qs,'full',null);
+}
+function startPart(pid){
+const qs=(S.questions[pid]||[]).map(q=>({...q,_part:pid}));
+if(!qs.length){toast('此Part題庫為空');return}
+begin(qs,'part',pid);
+}
+function startWrongAll(){
+let qs=[];Object.keys(S.wrongBank).forEach(k=>S.wrongBank[k].forEach(q=>qs.push({...q,_part:+k})));
+if(!qs.length){toast('錯題庫為空');return}
+shuffle(qs);begin(qs,'wrong',null);
+}
+function startWrongPart(pid){
+const qs=(S.wrongBank[pid]||[]).map(q=>({...q,_part:pid}));
+if(!qs.length)return;shuffle(qs);begin(qs,'wrong',pid);
+}
+function begin(qs,mode,part){
+S.quizQs=qs;S.quizAns=new Array(qs.length).fill(undefined);
+S.quizIdx=0;S.quizMode=mode;S.quizPart=part;
+S.quizActive=true;S.quizDone=false;
+clearInterval(S.timerInt);S.timerInt=null;S.timerOn=false;S.timerSec=0;
+startT();render();
+}
+function pickOpt(i){S.quizAns[S.quizIdx]=i;render()}
+function confirmLeave(){modal('離開測驗？','進度將不會被保存。',()=>endQuiz(),'離開','取消')}
+function endQuiz(){clearInterval(S.timerInt);S.timerInt=null;S.timerOn=false;S.quizActive=false;S.quizDone=false;S.tab='home';render()}
+
+function submitQuiz(){
+clearInterval(S.timerInt);S.timerInt=null;S.timerOn=false;
+// update wrong bank
+S.quizQs.forEach((q,i)=>{
+const pid=q._part||1;
+if(!S.wrongBank[pid])S.wrongBank[pid]=[];
+const ok=S.quizAns[i]===q.answer;
+const idx=S.wrongBank[pid].findIndex(w=>w.stem===q.stem);
+if(!ok&&idx===-1)S.wrongBank[pid].push({stem:q.stem,options:q.options,answer:q.answer,explanation:q.explanation});
+if(ok&&idx!==-1)S.wrongBank[pid].splice(idx,1);
+});
+// save record
+let correct=0;S.quizQs.forEach((q,i)=>{if(S.quizAns[i]===q.answer)correct++});
+S.history.unshift({
+id:Date.now().toString(36),date:new Date().toLocaleDateString('zh-HK'),
+mode:S.quizMode,part:S.quizPart,score:correct,total:S.quizQs.length,time:S.timerSec,
+questions:S.quizQs.map(q=>({stem:q.stem,options:q.options,answer:q.answer,explanation:q.explanation,_part:q._part})),
+answers:[...S.quizAns]
+});
+S.quizDone=true;render();
+}
+
+// ===== TIMER =====
+function startT(){if(S.timerOn)return;clearInterval(S.timerInt);S.timerOn=true;S.timerInt=setInterval(()=>{S.timerSec++;const el=document.querySelector('.timer-num');if(el)el.textContent=fmtTime(S.timerSec)},1000);render()}
+function pauseT(){clearInterval(S.timerInt);S.timerInt=null;S.timerOn=false;render()}
+function resetT(){clearInterval(S.timerInt);S.timerInt=null;S.timerOn=false;S.timerSec=0;render()}
+
+// ===== IMPORT =====
+function doImport(){
+const area=$('impArea');if(!area)return;
+let raw=area.value.trim();
+raw=raw.replace(/^```[\w]*\n?/,'').replace(/\n?```$/,'');
+let data;try{data=JSON.parse(raw)}catch(e){toast('JSON格式錯誤：'+e.message);return}
+if(data.fullPaper){
+if(!data.parts){toast('缺少parts');return}
+let tot=0;
+for(let pid of Object.keys(data.parts)){
+const id=+pid,qs=data.parts[pid];
+if(!Array.isArray(qs)||!valQs(qs))continue;
+S.questions[id]=qs;S.importedSets[id]=(S.importedSets[id]||0)+1;tot+=qs.length;
+}
+if(data.passages&&typeof data.passages==='object')Object.keys(data.passages).forEach(k=>{S.psg[+k]=data.passages[k]});
+if(data.passage)S.psg[1]=data.passage;
+S.paperCount++;toast(`全份卷匯入成功！共${tot}題`);
+}else if(data.part&&data.questions){
+const pid=data.part;
+if(!valQs(data.questions)){toast('格式驗證失敗');return}
+S.questions[pid]=data.questions;S.importedSets[pid]=(S.importedSets[pid]||0)+1;
+if(data.passage)S.psg[pid]=data.passage;
+if(data.passages)S.psg[pid]=data.passages;
+toast(`Part ${pid} 匯入成功！共${data.questions.length}題`);
+}else{toast('無法識別格式');return}
+area.value='';render();
+}
+function valQs(qs){
+for(let q of qs){if(!q.stem||!q.options||q.answer===undefined)return false;if(q.options.length<3||q.options.length>5)return false;if(q.answer<0||q.answer>=q.options.length)return false}return true;
+}
+
+// ===== RECORD =====
+function viewRec(id){
+const r=S.history.find(x=>x.id===id);if(!r||!r.questions)return;
+S.quizQs=r.questions;S.quizAns=r.answers;S.quizMode=r.mode;S.quizPart=r.part;S.timerSec=r.time;
+S.quizActive=true;S.quizDone=true;render();
+}
+
+// ===== WRONG =====
+function clearWrong(){modal('清空錯題庫','確定清空所有錯題？不可撤銷。',()=>{PARTS_META.forEach(p=>S.wrongBank[p.id]=[]);toast('已清空');render()})}
+function copyWrong(){
+let items=[];
+S.quizQs.forEach((q,i)=>{if(S.quizAns[i]!==q.answer)items.push(`Q${i+1}. ${q.stem}\n正確：${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}\n解釋：${q.explanation}`)});
+if(!items.length){toast('無錯題');return}
+copyTxt(items.join('\n\n'));toast(`已複製${items.length}條錯題`);
+}
+
+// ===== SAVE/LOAD =====
+function saveData(full){
+const base={wrongBank:S.wrongBank,importedSets:S.importedSets,paperCount:S.paperCount,summary:S.history.map(r=>({id:r.id,date:r.date,mode:r.mode,part:r.part,score:r.score,total:r.total,time:r.time}))};
+if(full){base.questions=S.questions;base.psg=S.psg;base.history=S.history;delete base.summary}
+return base;
+}
+function doExport(full){const d=saveData(full);const j=JSON.stringify(d);copyTxt(j);toast(`${full?'完整版':'精簡版'}已複製 (${(new Blob([j]).size/1024).toFixed(1)}KB)`)}
+function doLoad(){
+const area=$('loadArea');if(!area)return;
+let raw=area.value.trim();if(!raw){toast('請貼入存檔');return}
+let d;try{d=JSON.parse(raw)}catch(e){toast('JSON錯誤');return}
+if(d.wrongBank)S.wrongBank=d.wrongBank;
+if(d.importedSets)S.importedSets=d.importedSets;
+if(d.paperCount!==undefined)S.paperCount=d.paperCount;
+if(d.history)S.history=d.history;
+if(d.questions)S.questions=d.questions;
+if(d.psg)S.psg=d.psg;
+PARTS_META.forEach(p=>{if(!S.wrongBank[p.id])S.wrongBank[p.id]=[];if(!S.questions[p.id])S.questions[p.id]=INIT_Q[p.id]||[]});
+area.value='';toast('還原成功！');render();
+}
+
+// INIT
+render();
+</script>
+
+
+</body></html>
