@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>基本法及國安法測試 — 練習系統 v1.1</title>
+<title>基本法及國安法測試 — 練習系統 v1.2</title>
 <style>
 :root{
 --pri-50:#fef2f2;--pri-100:#fee2e2;--pri-200:#fecaca;--pri-300:#fca5a5;--pri-500:#ef4444;--pri-600:#dc2626;--pri-700:#b91c1c;--pri-800:#991b1b;--pri-900:#7f1d1d;
@@ -56,6 +56,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Ro
 .btn-outline:hover{background:var(--pri-50)}
 .btn-ghost{background:var(--gray-100);color:var(--gray-600)}
 .btn-sm{padding:8px 14px;font-size:12px;width:auto;border-radius:var(--radius-xs);min-height:32px}
+.btn-cloud{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}
+.btn-cloud:hover{background:linear-gradient(135deg,#1d4ed8,#1e40af)}
+.btn-cloud-load{background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff}
+.cloud-status{margin-top:8px;padding:10px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;text-align:center;display:none}
+.cloud-status.show{display:block}
+.cloud-status.ok{background:var(--green-50);color:var(--green-700);border:1px solid var(--green-100)}
+.cloud-status.err{background:var(--red-50);color:var(--red-600);border:1px solid var(--red-100)}
+.cloud-status.loading{background:var(--amber-50);color:var(--amber-600);border:1px solid var(--amber-100)}
 .info-box{border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;font-size:12px;line-height:1.8}
 .info-box h4{font-size:13px;margin-bottom:4px}
 .info-box ol{padding-left:18px}
@@ -158,6 +166,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Ro
 <div class="modal-box"><h3 id="modalTitle">確認</h3><p id="modalMsg"></p><div class="modal-btns"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-danger" id="modalConfirm">確定</button></div></div>
 </div>
 <script>
+// ============================================================
+// ☁️ 雲端設定 — 部署完GAS後將URL貼去下面
+// ============================================================
+const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbwSlrUxnW6MZw8SFdkwa1UF07QykfUM49xsFntlTO5Z2j1qViA3vSMhq1X3hgmjvW07/exec';
+const CLOUD_TOKEN = 'mySecret2026'; // ← 同GAS入面嘅TOKEN一致
+const CLOUD_FILE = 'cre_basiclaw_save.txt'; // 呢個系統專屬檔案名
+
 function showModal(t,m,ct,cb){document.getElementById('modalTitle').textContent=t;document.getElementById('modalMsg').textContent=m;const b=document.getElementById('modalConfirm');b.textContent=ct||'確定';b.onclick=function(){closeModal();if(cb)cb()};document.getElementById('modalOverlay').classList.add('show')}
 function closeModal(){document.getElementById('modalOverlay').classList.remove('show')}
 function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}
@@ -169,6 +184,45 @@ function fmtB(b){return b<1024?b+'B':(b/1024).toFixed(1)+'KB'}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5)}
 function qKey(q){return(q.stem||'').substring(0,50)+'##'+(q.options?q.options[0]:'')}
 function optLabel(i){return'ABCD'[i]||String(i)}
+
+// ============================================================
+// ☁️ CLOUD SAVE / LOAD
+// ============================================================
+async function cloudSave(){
+  if(!CLOUD_URL){toast('未設定雲端URL');return}
+  const data=JSON.stringify(buildSave());
+  const statusEl=document.getElementById('cloudStatus');
+  if(statusEl){statusEl.className='cloud-status show loading';statusEl.textContent='⏳ 正在儲存到雲端...';}
+  try{
+    const res=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CLOUD_TOKEN,file:CLOUD_FILE,data:data}),redirect:'follow'});
+    const j=await res.json();
+    if(j.ok){if(statusEl){statusEl.className='cloud-status show ok';statusEl.textContent='✅ 雲端已覆蓋! '+fmtB(data.length)+' · '+nowStr();}toast('☁️ 雲端儲存成功!')}
+    else{if(statusEl){statusEl.className='cloud-status show err';statusEl.textContent='❌ '+j.msg;}toast('儲存失敗: '+j.msg)}
+  }catch(e){
+    // no-cors fallback
+    try{
+      await fetch(CLOUD_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CLOUD_TOKEN,file:CLOUD_FILE,data:data})});
+      if(statusEl){statusEl.className='cloud-status show ok';statusEl.textContent='☁️ 已發送（無法確認，請讀取驗證）· '+nowStr();}
+      toast('☁️ 已發送雲端');
+    }catch(e2){if(statusEl){statusEl.className='cloud-status show err';statusEl.textContent='❌ 網絡錯誤';}toast('❌ 網絡錯誤')}
+  }
+}
+async function cloudLoad(){
+  if(!CLOUD_URL){toast('未設定雲端URL');return}
+  const statusEl=document.getElementById('cloudStatus');
+  if(statusEl){statusEl.className='cloud-status show loading';statusEl.textContent='⏳ 正在從雲端讀取...';}
+  try{
+    const res=await fetch(CLOUD_URL+'?token='+encodeURIComponent(CLOUD_TOKEN)+'&file='+encodeURIComponent(CLOUD_FILE),{redirect:'follow'});
+    const j=await res.json();
+    if(j.ok&&j.data){
+      const d=JSON.parse(j.data);
+      if(d.wb)WB=d.wb;if(d.ub)UB=d.ub;if(d.hist)HIST=d.hist;if(d.cq)CQ=d.cq;if(d.psg)PSG=d.psg;
+      for(let i=1;i<=2;i++){if(!WB[i])WB[i]=[];if(!UB[i])UB[i]=[]}
+      if(statusEl){statusEl.className='cloud-status show ok';statusEl.textContent='✅ 雲端讀取成功! '+HIST.length+'筆記錄';}
+      toast('☁️ 雲端讀取成功!');render();
+    }else{if(statusEl){statusEl.className='cloud-status show err';statusEl.textContent='❌ '+(j.msg||'無數據');}toast(j.msg||'無數據')}
+  }catch(e){if(statusEl){statusEl.className='cloud-status show err';statusEl.textContent='❌ 讀取失敗: '+e.message;}toast('❌ 讀取失敗')}
+}
 
 const PM=[
 {id:1,name:'基本法',desc:'《基本法》條文知識與應用',count:15,icon:'📜'},
@@ -232,7 +286,7 @@ else renderHome(app);
 function renderHome(app){
 const tabs=['quiz','wrong','history','import','prompts','save'];
 const tN=['做題','題庫','歷史','匯入','Prompt','存檔'];
-let h=`<div class="header"><h1>基本法及國安法 — 練習系統</h1><div class="ver">v1.1</div></div><div class="container">`;
+let h=`<div class="header"><h1>基本法及國安法 — 練習系統</h1><div class="ver">v1.2 ☁️</div></div><div class="container">`;
 h+=`<div class="tab-bar">${tabs.map((t,i)=>`<button class="tab-btn ${S.tab===t?'active':''}" onclick="S.tab='${t}';render()">${tN[i]}</button>`).join('')}</div>`;
 if(S.tab==='quiz')h+=tabQuiz();
 else if(S.tab==='wrong')h+=tabWrong();
@@ -280,7 +334,7 @@ function delBank(type,pid,idx){if(type==='wrong')WB[pid].splice(idx,1);else UB[p
 
 function tabHist(){
 if(!HIST.length)return`<div class="empty-state"><div class="ei">📋</div><p>暫無記錄</p></div>`;
-let h=`<div class="info-box info-pri">📌 每筆記錄儲存所有題目+答案，點擊可重新檢閱。</div>`;
+let h='';
 const fp=HIST.filter(r=>r.isFP),pr=HIST.filter(r=>!r.isFP&&r.mode==='normal'),rv=HIST.filter(r=>r.mode!=='normal');
 if(fp.length){h+=`<div class="hi-group-title">📋 全份卷 (${fp.length})</div>`;[...fp].reverse().forEach(r=>{h+=hiCard(r)})}
 if(pr.length){h+=`<div class="hi-group-title">📝 分Part (${pr.length})</div>`;[...pr].reverse().forEach(r=>{h+=hiCard(r)})}
@@ -307,8 +361,20 @@ function cpP(k){copyTxt(PROMPTS[k]);toast('已複製!')}
 
 function tabSave(){
 const sz=new Blob([JSON.stringify(buildSave())]).size;
-let h=`<div class="card"><h3>📤 匯出存檔</h3><div class="save-info"><strong>包含：</strong><br>• 所有練習記錄(題目+答案)<br>• 錯題庫+不確定題庫<br>• 當前題庫<br>📦 大小: <strong>${fmtB(sz)}</strong></div><button class="btn btn-green" onclick="doExport()">📋 一鍵複製存檔</button></div>`;
-h+=`<div class="card"><h3>📥 讀取存檔</h3><textarea class="textarea" style="height:100px" id="loadA" placeholder="貼上存檔JSON..."></textarea><button class="btn btn-primary" style="margin-top:10px" onclick="doLoad()">讀取</button></div>`;
+const hasUrl=!!CLOUD_URL;
+let h='';
+// ☁️ CLOUD SECTION
+h+=`<div class="card" style="border-left:4px solid #2563eb"><h3>☁️ 雲端存檔（自動覆蓋）</h3>`;
+if(!hasUrl){h+=`<div class="info-box info-amber" style="margin-top:8px">⚠️ 未設定雲端URL。請先完成Google Apps Script部署，再將URL填入HTML頂部嘅 CLOUD_URL。</div>`}
+else{
+h+=`<p style="font-size:11px;color:var(--gray-500);margin:6px 0">檔案: ${CLOUD_FILE} · 大小: ${fmtB(sz)}</p>`;
+h+=`<button class="btn btn-cloud" style="margin-top:8px" onclick="cloudSave()">☁️ 一鍵雲端儲存（覆蓋）</button>`;
+h+=`<button class="btn btn-cloud-load" style="margin-top:8px" onclick="cloudLoad()">☁️ 從雲端讀取</button>`;
+}
+h+=`<div class="cloud-status" id="cloudStatus"></div></div>`;
+// LOCAL BACKUP
+h+=`<div class="card"><h3>📋 手動後備（複製/貼上）</h3><p style="font-size:11px;color:var(--gray-500);margin:4px 0">保險用 · ${fmtB(sz)}</p><button class="btn btn-outline" style="margin-top:8px" onclick="doExport()">📋 複製存檔JSON</button></div>`;
+h+=`<div class="card"><h3>📥 手動讀取</h3><textarea class="textarea" style="height:80px" id="loadA" placeholder="貼上存檔JSON..."></textarea><button class="btn btn-primary" style="margin-top:8px" onclick="doLoad()">讀取</button></div>`;
 h+=`<div class="card"><h3>🗑️ 重置</h3><button class="btn btn-danger btn-sm" onclick="showModal('重置全部','清除所有記錄、錯題庫？不可撤銷。','重置',function(){WB={1:[],2:[]};UB={1:[],2:[]};HIST=[];CQ=JSON.parse(JSON.stringify(BUILTIN));toast('已重置');render()})">重置系統</button></div>`;
 return h;
 }
@@ -380,7 +446,7 @@ function startP(pid){if(!CQ[pid]||!CQ[pid].length){toast('無題目');return}let
 function startFP(){let qs=[];PM.forEach(p=>{const pq=JSON.parse(JSON.stringify(CQ[p.id]||[]));pq.forEach(q=>q._part=p.id);qs=qs.concat(pq)});if(!qs.length){toast('無題目');return}beginQ(qs,'normal',0,true)}
 function startReview(pid,bank){const src=bank==='wrong'?WB:UB;if(!src[pid]||!src[pid].length){toast('無題目');return}let qs=JSON.parse(JSON.stringify(src[pid]));qs.forEach(q=>q._part=pid);beginQ(qs,'review',pid,false)}
 function startShuffle(bank){const src=bank==='wrong'?WB:UB;let all=[];Object.keys(src).forEach(k=>src[k].forEach(q=>all.push({...JSON.parse(JSON.stringify(q)),_part:+k})));if(!all.length){toast('無題目');return}for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}beginQ(all,'shuffle',0,false)}
-function beginQ(qs,mode,part,fp){S.page='quiz';S.qs=qs;S.mode=mode;S.part=part;S.isFP=fp;S.qi=0;S.ans={};S.flags={};S.tSec=0;S.tOn=false;S.mapOpen=false;S.psgOpen=true;S._bu=null;if(S._tID){clearInterval(S._tID);S._tID=null}render()}
+function beginQ(qs,mode,part,fp){S.page='quiz';S.qs=qs;S.mode=mode;S.part=part;S.isFP=fp;S.qi=0;S.ans={};S.flags={};S.tSec=0;S.tOn=false;S.mapOpen=false;S.psgOpen=true;S._bu=null;if(S._tID){clearInterval(S._tID);S._tID=null}tStart();render()}
 
 function submitQ(){
 tStop();const qs=S.qs;const t=nowStr();let cor=0,added=0,removed=0,uncAdded=0;
@@ -395,6 +461,8 @@ if(S.flags[i]){if(!UB[pid])UB[pid]=[];const ui=UB[pid].findIndex(e=>qKey(e)===ke
 HIST.push({id:uid(),date:t,part:S.part||0,mode:S.mode,total:qs.length,correct:cor,time:S.tSec,isFP:S.isFP,breakdown:S.isFP?breakdown:undefined,questions:qs.map(q=>({stem:q.stem,options:q.options,answer:q.answer,explanation:q.explanation||'',_part:q._part})),answers:{...S.ans}});
 const tw=Object.values(WB).reduce((a,b)=>a+b.length,0);
 S._bu={a:added,r:removed,tw,u:uncAdded};S.page='result';render();scrollTo(0,0);toast(`已儲存! +${added}錯題`);
+// AUTO CLOUD SAVE after submit
+if(CLOUD_URL){setTimeout(()=>{cloudSave()},500)}
 }
 
 function copyWrongFromResult(){
@@ -421,7 +489,7 @@ sMsg(msg,`✓ Part ${pid} 匯入: ${d.questions.length}題`,'g');area.value='';t
 function sMsg(el,txt,c){if(!el)return;el.style.display='block';el.style.background=c==='r'?'var(--red-50)':'var(--green-50)';el.style.color=c==='r'?'var(--red-600)':'var(--green-600)';el.textContent=txt}
 
 // SAVE/LOAD
-function buildSave(){return{v:'1.1-BL',savedAt:nowStr(),wb:WB,ub:UB,hist:HIST,cq:CQ,psg:PSG}}
+function buildSave(){return{v:'1.2-BL',savedAt:nowStr(),wb:WB,ub:UB,hist:HIST,cq:CQ,psg:PSG}}
 function doExport(){copyTxt(JSON.stringify(buildSave()));toast('存檔已複製!')}
 function doLoad(){const area=document.getElementById('loadA');if(!area)return;let raw=area.value.trim();if(!raw){toast('請貼上存檔');return}let d;try{d=JSON.parse(raw)}catch(e){toast('JSON錯誤');return}if(d.wb)WB=d.wb;if(d.ub)UB=d.ub;if(d.hist)HIST=d.hist;if(d.cq)CQ=d.cq;if(d.psg)PSG=d.psg;for(let i=1;i<=2;i++){if(!WB[i])WB[i]=[];if(!UB[i])UB[i]=[]}toast(`已讀取! ${HIST.length}筆記錄`);area.value='';render()}
 function copyTxt(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>fbCopy(t));else fbCopy(t)}
